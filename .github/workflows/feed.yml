@@ -1,13 +1,29 @@
 # Every hour: downloads new data and puts the app's files on the "data" branch. Nobody has to run or check anything.
 name: Update fire feed
 on:
-  schedule: [{ cron: '17 * * * *' }]
+  schedule: [{ cron: '7,27,47 * * * *' }]        # GitHub can start late or skip a turn, so it gets three chances an hour
   workflow_dispatch:
   push: { branches: [main] }
 permissions: { contents: write }
 concurrency: { group: feed, cancel-in-progress: false }
 jobs:
+  due:                                     # stops here if the files are less than 50 minutes old
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: { go: '${{ steps.age.outputs.go }}' }
+    steps:
+      - id: age
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          go=yes
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            last=$(gh api "repos/$GITHUB_REPOSITORY/commits/data" --jq .commit.committer.date) || last=
+            if [ -n "$last" ] && [ $(( $(date +%s) - $(date -d "$last" +%s) )) -lt 3000 ]; then go=no; fi
+          fi
+          echo "go=$go" | tee -a "$GITHUB_OUTPUT"
   feed:
+    needs: due
+    if: needs.due.outputs.go == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
