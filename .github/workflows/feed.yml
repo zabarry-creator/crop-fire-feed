@@ -4,7 +4,7 @@ on:
   schedule: [{ cron: '7,27,47 * * * *' }]        # GitHub can start late or skip a turn, so it gets three chances an hour
   workflow_dispatch:
   push: { branches: [main] }
-permissions: { contents: write }
+permissions: { contents: write, actions: write }
 concurrency: { group: feed, cancel-in-progress: false }
 jobs:
   due:                                     # stops here if the files are less than 50 minutes old
@@ -65,3 +65,9 @@ jobs:
           git push -q origin HEAD:main || { git pull -q --rebase origin main && git push -q origin HEAD:main; } || echo '::warning::daily counts not saved, next hour tries again'
       - name: Raise the alarm if NASA data has been stuck for 12 hours       # GitHub then emails the owner
         run: python -c "import json,time; a=(time.time()-json.load(open('site/fires.json'))['updated'])/3600; print(round(a,1),'hours old'); raise SystemExit(a>12)"
+      - name: Make sure the hourly timer is waiting       # see timer.yml
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}', API: 'repos/${{ github.repository }}/actions/workflows/timer.yml' }
+        run: |
+          n=$(gh api "$API/runs?per_page=10" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          [ "$n" != 0 ] || gh api -X POST "$API/dispatches" -f ref=main

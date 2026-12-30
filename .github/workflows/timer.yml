@@ -1,0 +1,27 @@
+# Starts the hourly update, because GitHub's own schedule can be hours late or not run at all.
+# The job waits in the environment "hourly-timer", whose wait timer is set to 50 minutes under Settings > Environments.
+# No machine runs during the wait. Afterwards it starts the update and the next wait.
+name: Hourly timer
+on:
+  workflow_dispatch:
+permissions: { actions: write }
+concurrency: { group: timer, cancel-in-progress: false }      # one wait at a time
+jobs:
+  next:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: hourly-timer
+    env: { GH_TOKEN: '${{ github.token }}', API: 'repos/${{ github.repository }}/actions' }
+    steps:
+      - name: Stop if there was no wait           # otherwise it would restart itself without a pause
+        id: waited
+        run: |
+          since=$(gh api "$API/runs/$GITHUB_RUN_ID" --jq .created_at)
+          min=$(( ($(date +%s) - $(date -d "$since" +%s)) / 60 )); echo "waited $min minutes"
+          if [ "$min" -ge 20 ]; then echo go=yes >> "$GITHUB_OUTPUT"; else echo '::warning::Set the wait timer of the environment hourly-timer to 50 minutes'; fi
+      - name: Start the update and the next wait
+        if: steps.waited.outputs.go == 'yes'
+        run: |
+          start() { for try in 1 2 3 4 5; do gh api -X POST "$API/workflows/$1/dispatches" -f ref=main && return 0; sleep 30; done; return 1; }
+          next=0; start timer.yml || next=1
+          start feed.yml && exit $next
