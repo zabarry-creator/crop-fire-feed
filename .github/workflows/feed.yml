@@ -1,29 +1,16 @@
-# Every hour: downloads new detections from NASA and publishes fires.json and aqi.json for the app.
+# Every hour: downloads new detections from NASA and puts fires.json and aqi.json on the "data" branch for the app.
 name: Update fire feed
 on:
   schedule: [{ cron: '17 * * * *' }]
   workflow_dispatch:
-permissions: { contents: read, pages: write, id-token: write }
-concurrency: { group: pages, cancel-in-progress: false }
+  push: { branches: [main] }
+permissions: { contents: write }
+concurrency: { group: feed, cancel-in-progress: false }
 jobs:
-  check:                               # quietly skips the hourly run until GitHub Pages is switched on
-    runs-on: ubuntu-latest
-    outputs: { ready: '${{ steps.p.outputs.ready }}' }
-    steps:
-      - id: p
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" = workflow ]; then
-            echo ready=true >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::GitHub Pages is not switched on yet (Settings, Pages, Source: GitHub Actions)."
-          fi
   feed:
-    needs: check
-    if: needs.check.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    env: { LIVE: 'https://raw.githubusercontent.com/${{ github.repository }}/data' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -36,12 +23,12 @@ jobs:
         continue-on-error: true      # fires still update if air quality is unavailable
         timeout-minutes: 5
       - if: steps.aqi.outcome != 'success'      # keep the last good air quality file online
-        run: curl -fsS "https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/aqi.json" -o site/aqi.json || rm -f site/aqi.json
-      - run: |                         # the privacy page goes online once its [blanks] are filled in
-          cp -r site-static/. site/
-          if grep -q 'DRAFT' site/privacy.html; then rm site/privacy.html; fi
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
-      - id: deploy
-        uses: actions/deploy-pages@v5
+        run: curl -fsS "$LIVE/aqi.json" -o site/aqi.json || rm -f site/aqi.json
+      - name: Put the files online           # one commit that is replaced each hour, so the project stays small
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd site
+          git init -q -b data
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m 'Latest fire and air quality data'
+          git push -q -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" data
