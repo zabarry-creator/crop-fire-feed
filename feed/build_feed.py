@@ -1,4 +1,4 @@
-"""Collects the last 7 days of satellite fire detections for India and Pakistan and writes fires.json for the app.
+"""Collects the last 7 days of satellite fire detections for Pakistan and nearby Indian states and writes fires.json for the app.
 
   python feed/build_feed.py out/fires.json            live data from NASA FIRMS (public 7-day files; uses the API when FIRMS_MAP_KEY is set)
   python feed/build_feed.py out/fires.json --csv a.csv --sample   from a local file, marked as sample
