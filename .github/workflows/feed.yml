@@ -1,4 +1,4 @@
-# Every hour: downloads new detections from NASA and puts fires.json and aqi.json on the "data" branch for the app.
+# Every hour: downloads new detections from NASA and puts fires.json, aqi.json and forecast.json on the "data" branch for the app.
 name: Update fire feed
 on:
   schedule: [{ cron: '17 * * * *' }]
@@ -24,6 +24,12 @@ jobs:
         timeout-minutes: 5
       - if: steps.aqi.outcome != 'success'      # keep the last good air quality file online
         run: curl -fsS "$LIVE/aqi.json" -o site/aqi.json || rm -f site/aqi.json
+      - id: forecast
+        run: python feed/build_forecast.py site/forecast.json
+        continue-on-error: true
+        timeout-minutes: 5
+      - if: steps.forecast.outcome != 'success'      # the app ignores days that have passed, so an old forecast is safe
+        run: curl -fsS "$LIVE/forecast.json" -o site/forecast.json || rm -f site/forecast.json
       - name: Put the files online           # one commit that is replaced each hour, so the project stays small
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
