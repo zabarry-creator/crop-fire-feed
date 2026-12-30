@@ -1,3 +1,5 @@
-numpy
-omfiles
-s3fs
+numpy==2.6.0
+omfiles==1.2.0
+s3fs==2026.9.0
+google-auth==2.63.7
+requests==2.34.2
