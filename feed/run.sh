@@ -15,5 +15,6 @@ make() { # name, minutes, command...
 make fires.json 5 python feed/build_feed.py site/fires.json
 make aqi.json 4 python feed/build_aqi.py site/aqi.json
 make forecast.json 4 python feed/build_forecast.py site/forecast.json
+make field.json 5 python feed/build_field.py site/field.json
 make seasons.json 5 python feed/build_history.py history site/seasons.json
 [ -s site/fires.json ]

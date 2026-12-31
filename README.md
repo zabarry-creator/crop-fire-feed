@@ -5,12 +5,14 @@ Every hour this project collects satellite fire detections and modelled air qual
 - Fires: NASA FIRMS, VIIRS sensors on NOAA-20 and NOAA-21. Detections are heat spots of about 375 m seen from space, not confirmed fires.
 - Air quality: CAMS global forecast through Open-Meteo (CC BY 4.0). Modelled values for cells of about 45 km, not ground readings.
 - Forecast: the same CAMS forecast for the next days, with wind from NOAA's GFS model, both through Open-Meteo. It covers all particles, not crop smoke alone.
+- Farm weather: ECMWF open forecast through Open-Meteo (CC BY 4.0), for squares of about 25 km.
 
 ## Where the files are
 - https://raw.githubusercontent.com/zabarry-creator/crop-fire-feed/data/fires.json
 - https://raw.githubusercontent.com/zabarry-creator/crop-fire-feed/data/aqi.json
 - https://raw.githubusercontent.com/zabarry-creator/crop-fire-feed/data/forecast.json
 
+- `field.json` in the same place: lowest and highest temperature, rain, gusts and spraying signs for six days
 - `seasons.json` in the same place: farmland detections per district for April to May and October to November, every year since 2018, from NOAA-20 only
 
 This is fine for testing. Move the files to a proper host before many people use the app.
