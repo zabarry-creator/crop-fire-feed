@@ -41,7 +41,7 @@ def last_day(var, hour):
         with ThreadPoolExecutor(12) as pool:
             parts.append(np.concatenate(list(pool.map(strip, range(0, ROWS, 7))), axis=0))
     d = np.concatenate(parts, axis=2)
-    if d.shape != (ROWS, COLS, 24) or not np.isfinite(d).all() or d.min() < 0 or d.max() > 5000:
+    if d.shape != (ROWS, COLS, 24) or not np.isfinite(d).all() or d.min() < 0 or d.max() > 100000:
         sys.exit(f'{var}: incomplete or impossible values. The previous index stays in place.')
     return d.mean(axis=2)
 

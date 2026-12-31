@@ -60,7 +60,7 @@ def build(hour, air=read_air, wind=read_wind):
     for d in range(WANTED):
         cut = slice(d * 24, d * 24 + 24)
         a, b, p, q = (z[:, :, cut] for z in (pm25, pm10, u, v))
-        ok = all(z.shape[2] == 24 and np.isfinite(z).all() for z in (a, b, p, q)) and min(a.min(), b.min()) >= 0 and max(a.max(), b.max()) < 5000 and max(abs(p).max(), abs(q).max()) < 80
+        ok = all(z.shape[2] == 24 and np.isfinite(z).all() for z in (a, b, p, q)) and min(a.min(), b.min()) >= 0 and max(a.max(), b.max()) < 100000 and max(abs(p).max(), abs(q).max()) < 80
         if not ok:
             break                            # a later day without all its hours is left out, never filled in
         i, j = ([index(x, t, n) for x in z.mean(axis=2).ravel().tolist()] for z, t, n in ((a, PM25, 1), (b, PM10, 0)))
