@@ -10,11 +10,12 @@ make() { # name, minutes, command...
     if timeout "${m}m" "$@"; then return 0; fi
     echo "::warning::$f failed (try $try)"; sleep 15
   done
-  rm -f "site/$f"; [ -f "last/$f" ] && cp "last/$f" "site/$f"
+  rm -rf "site/$f"; [ -e "last/$f" ] && cp -r "last/$f" "site/$f"
 }
 make fires.json 5 python feed/build_feed.py site/fires.json
 make aqi.json 4 python feed/build_aqi.py site/aqi.json
 make forecast.json 4 python feed/build_forecast.py site/forecast.json
 make field.json 5 python feed/build_field.py site/field.json
+make fine 12 python feed/build_fine.py site/fine last/fine      # farm weather, one file per degree
 make seasons.json 5 python feed/build_history.py history site/seasons.json
 [ -s site/fires.json ]

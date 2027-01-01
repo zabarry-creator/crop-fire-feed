@@ -12,7 +12,8 @@ Every hour this project collects satellite fire detections and modelled air qual
 - https://raw.githubusercontent.com/zabarry-creator/crop-fire-feed/data/aqi.json
 - https://raw.githubusercontent.com/zabarry-creator/crop-fire-feed/data/forecast.json
 
-- `field.json` in the same place: lowest and highest temperature, rain, gusts and spraying signs for six days
+- `fine/<lat>_<lon>.json` in the same place: farm weather every three hours for six days on a grid of about 9 km, one file per degree (north and east). From ECMWF IFS through Open-Meteo's open data, CC BY 4.0
+- `field.json` in the same place, only for test builds from before 1 January 2027: lowest and highest temperature, rain, gusts and spraying signs for six days
 - `seasons.json` in the same place: farmland detections per district for April to May and October to November, every year since 2018, from NOAA-20 only
 
 This is fine for testing. Move the files to a proper host before many people use the app.
